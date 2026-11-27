@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>PrivacyShield — Client-Side PII Data Sanitizer</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Cybersecurity Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.25V17.25C5 25.4 10.55 32.85 18 34.5C25.45 32.85 31 25.4 31 17.25V8.25L18 3Z" class="logo-shield-fill" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="13" y="16" width="10" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M15 16V13.5C15 11.8431 16.3431 10.5 18 10.5C19.6569 10.5 21 11.8431 21 13.5V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="18" cy="20" r="1.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">PrivacyShield</h1>
+          <p class="brand-subtitle">Secure PII Detection &amp; Sanitization</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="privacy-pill" title="All detection and redaction runs strictly in browser memory with zero network calls">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>100% Client-Side Processing</span>
+        </div>
+        <button type="button" id="open-tests-btn" class="btn btn-ghost btn-sm" aria-haspopup="dialog" aria-controls="test-modal">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M7.5 3.5H12.5M8.5 3.5V7.5L5.1 13.7C4.55 14.7 5.27 15.95 6.41 15.95H13.59C14.73 15.95 15.45 14.7 14.9 13.7L11.5 7.5V3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Self-Tests</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Live Detection Statistics -->
+      <section class="stats-section" aria-label="Detection Statistics">
+        <div class="stat-card stat-total">
+          <div class="stat-top">
+            <span class="stat-label">Total Detected</span>
+            <span class="stat-badge badge-total">ALL</span>
+          </div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card stat-email">
+          <div class="stat-top">
+            <span class="stat-label">Emails</span>
+            <span class="stat-badge badge-email">EMAIL</span>
+          </div>
+          <div class="stat-value" id="stat-email">0</div>
+        </div>
+        <div class="stat-card stat-phone">
+          <div class="stat-top">
+            <span class="stat-label">Phone Numbers</span>
+            <span class="stat-badge badge-phone">PHONE</span>
+          </div>
+          <div class="stat-value" id="stat-phone">0</div>
+        </div>
+        <div class="stat-card stat-ip">
+          <div class="stat-top">
+            <span class="stat-label">IP Addresses</span>
+            <span class="stat-badge badge-ip">IPv4/6</span>
+          </div>
+          <div class="stat-value" id="stat-ip">0</div>
+        </div>
+        <div class="stat-card stat-pan">
+          <div class="stat-top">
+            <span class="stat-label">PAN</span>
+            <span class="stat-badge badge-pan">PAN</span>
+          </div>
+          <div class="stat-value" id="stat-pan">0</div>
+        </div>
+        <div class="stat-card stat-aadhaar">
+          <div class="stat-top">
+            <span class="stat-label">Aadhaar</span>
+            <span class="stat-badge badge-aadhaar">UID</span>
+          </div>
+          <div class="stat-value" id="stat-aadhaar">0</div>
+        </div>
+        <div class="stat-card stat-card-cc">
+          <div class="stat-top">
+            <span class="stat-label">Credit Cards</span>
+            <span class="stat-badge badge-credit_card">LUHN</span>
+          </div>
+          <div class="stat-value" id="stat-credit_card">0</div>
+        </div>
+      </section>
+
+      <!-- Input & Configuration Workspace -->
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 id="input-heading" class="panel-title">Source Data Input</h2>
+            <span id="file-badge" class="file-badge hidden"></span>
+          </div>
+          <div class="input-toolbar">
+            <input type="file" id="file-input" class="sr-only" accept=".txt,.csv,text/plain,text/csv" aria-label="Upload TXT or CSV file">
+            <button type="button" id="upload-btn" class="btn btn-secondary">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M10 13V4M10 4L6.5 7.5M10 4L13.5 7.5M4 14.5V15.5C4 16.0523 4.44772 16.5 5 16.5H15C15.5523 16.5 16 16.0523 16 15.5V14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Upload TXT / CSV</span>
+            </button>
+            <button type="button" id="sample-btn" class="btn btn-secondary">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M5 4.5H12L15.5 8V15.5C15.5 16.0523 15.0523 16.5 14.5 16.5H5C4.44772 16.5 4 16.0523 4 15.5V5.5C4 4.94772 4.44772 4.5 5 4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M7 10.5H13M7 13H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span>Load Sample Text</span>
+            </button>
+            <button type="button" id="clear-btn" class="btn btn-danger-ghost">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="drop-zone">
+          <label for="pii-input" class="sr-only">Paste text or drop a TXT/CSV file to detect and sanitize PII</label>
+          <textarea
+            id="pii-input"
+            class="text-input"
+            rows="7"
+            spellcheck="false"
+            placeholder="Paste logs, customer records, support tickets, or CSV data here — or drag &amp; drop a .txt or .csv file. Everything stays strictly inside your browser."
+          ></textarea>
+          <div class="drop-overlay" aria-hidden="true">
+            <div class="drop-overlay-inner">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none">
+                <path d="M12 15V4M12 4L8 8M12 4L16 8M4 17V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <p>Drop .TXT or .CSV file to scan locally</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-meta-bar">
+          <div class="meta-left">
+            <span class="meta-item"><strong id="char-count">0</strong> characters</span>
+            <span class="meta-sep" aria-hidden="true">&bull;</span>
+            <span class="meta-item"><strong id="line-count">0</strong> lines</span>
+            <span class="meta-sep" aria-hidden="true">&bull;</span>
+            <span id="csv-mode-indicator" class="meta-item">Mode: Plain Text</span>
+          </div>
+          <div class="meta-right">
+            <span class="meta-hint">Supports .txt and .csv files up to browser memory limits</span>
+          </div>
+        </div>
+
+        <!-- Redaction Mode Selector -->
+        <fieldset class="mode-selector">
+          <legend class="mode-legend">Redaction Strategy</legend>
+          <div class="mode-grid">
+            <label class="mode-option">
+              <input type="radio" name="redaction-mode" value="full" checked>
+              <span class="mode-card">
+                <span class="mode-title-row">
+                  <span class="mode-name">Full Mask</span>
+                  <code class="mode-sample">[REDACTED]</code>
+                </span>
+                <span class="mode-desc">Replaces every detected entity completely for maximum privacy.</span>
+              </span>
+            </label>
+
+            <label class="mode-option">
+              <input type="radio" name="redaction-mode" value="partial">
+              <span class="mode-card">
+                <span class="mode-title-row">
+                  <span class="mode-name">Partial Mask</span>
+                  <code class="mode-sample">k****@gmail.com</code>
+                </span>
+                <span class="mode-desc">Keeps minimal verification digits/prefix while masking sensitive parts.</span>
+              </span>
+            </label>
+
+            <label class="mode-option">
+              <input type="radio" name="redaction-mode" value="pseudonym">
+              <span class="mode-card">
+                <span class="mode-title-row">
+                  <span class="mode-name">Consistent Pseudonymization</span>
+                  <code class="mode-sample">EMAIL_01</code>
+                </span>
+                <span class="mode-desc">Maps recurring identical values to stable, category-scoped placeholders.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- Side-by-Side Comparison Panels -->
+      <section class="comparison-grid" aria-label="Side-by-Side PII Comparison">
+        <!-- LEFT: Original Text with Highlights -->
+        <article class="panel comparison-panel" aria-labelledby="original-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="original-heading" class="panel-title">Original Text</h2>
+              <span id="detection-status-pill" class="status-pill status-idle">Waiting for input</span>
+            </div>
+            <div class="legend-row" aria-label="PII Highlight Legend">
+              <span class="legend-chip chip-email">Email</span>
+              <span class="legend-chip chip-phone">Phone</span>
+              <span class="legend-chip chip-ip">IP</span>
+              <span class="legend-chip chip-pan">PAN</span>
+              <span class="legend-chip chip-aadhaar">Aadhaar</span>
+              <span class="legend-chip chip-credit_card">Card</span>
+            </div>
+          </div>
+          <div id="original-preview" class="code-viewer" tabindex="0" aria-live="polite">
+            <div class="empty-state">
+              <p class="empty-title">No text to inspect yet</p>
+              <p class="empty-desc">Paste text above, drop a .txt or .csv file, or click <strong>Load Sample Text</strong> to see live PII highlighting.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- RIGHT: Sanitized Output -->
+        <article class="panel comparison-panel" aria-labelledby="sanitized-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="sanitized-heading" class="panel-title">Sanitized Output</h2>
+            </div>
+            <div class="output-actions">
+              <button type="button" id="copy-btn" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                  <rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M4.5 13H4C3.44772 13 3 12.5523 3 12V4C3 3.44772 3.44772 3 4 3H12C12.5523 3 13 3.44772 13 4V4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>Copy Output</span>
+              </button>
+
+              <div class="export-group">
+                <div class="format-toggle" role="group" aria-label="Export file format">
+                  <button type="button" id="fmt-txt-btn" class="fmt-btn is-active" aria-pressed="true">TXT</button>
+                  <button type="button" id="fmt-csv-btn" class="fmt-btn" aria-pressed="false">CSV</button>
+                </div>
+                <button type="button" id="download-btn" class="btn btn-primary btn-sm">
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                    <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9M4 14.5V15.5C4 16.0523 4.44772 16.5 5 16.5H15C15.5523 16.5 16 16.0523 16 15.5V14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Download Sanitized File</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="sanitized-preview" class="code-viewer" tabindex="0" aria-live="polite">
+            <div class="empty-state">
+              <p class="empty-title">Sanitized output will appear here</p>
+              <p class="empty-desc">All detected PII is redacted live in your browser before copying or downloading.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Privacy Architecture Guarantee Notice -->
+      <footer class="privacy-footer" aria-label="Privacy Architecture Notice">
+        <div class="privacy-footer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 22.8C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="privacy-footer-text">
+          <strong>Zero-Transmission Privacy Guarantee:</strong> PrivacyShield processes every character, uploaded file, and redaction mapping strictly inside local browser memory. Network connections are blocked via Content Security Policy (<code>connect-src 'none'</code>), no text is stored in <code>localStorage</code> or <code>sessionStorage</code>, and no sensitive input is logged to the console.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Self-Contained Verification Test Modal -->
+  <div id="test-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="test-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="test-modal-title" class="modal-title">PrivacyShield Self-Test Suite</h2>
+          <p class="modal-subtitle">Deterministic verification of detection, Luhn validation, overlaps, pseudonyms &amp; CSV preservation</p>
+        </div>
+        <button type="button" id="close-tests-btn" class="btn btn-ghost btn-sm" aria-label="Close test modal">Close</button>
+      </div>
+      <div class="modal-toolbar">
+        <button type="button" id="run-tests-btn" class="btn btn-primary btn-sm">Run All Tests</button>
+        <span id="test-summary" class="test-summary">Click &ldquo;Run All Tests&rdquo; to execute the suite.</span>
+      </div>
+      <div id="test-results" class="test-results"></div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
+
